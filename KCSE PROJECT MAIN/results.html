@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCSE Examination Results Viewer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: #004225; /* Dark green similar to KCSE logo */
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logo i {
+            color: #ffcc00;
+        }
+        
+        .input-section {
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #004225;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 66, 37, 0.1);
+        }
+        
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background-color: #004225;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background-color: #003018;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .results-section {
+            padding: 30px;
+            display: none;
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .results-header h2 {
+            color: #004225;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 18px;
+            color: #333;
+        }
+        
+        .mean-grade {
+            background-color: #004225;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 20px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .grades-table th {
+            background-color: #004225;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .grades-table td {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .grades-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .grades-table tr:hover {
+            background-color: #f0f8ff;
+        }
+        
+        .grade-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 70px;
+        }
+        
+        .grade-a {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .grade-b {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .grade-c {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .grade-d {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            background-color: #f8f9fa;
+        }
+        
+        @media (max-width: 768px) {
+            .student-info {
+                flex-direction: column;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>KNEC</span>
+            </div>
+            <h1>THE KENYA NATIONAL EXAMINATIONS COUNCIL</h1>
+            <p>2025 KCSE Examination Provisional Results</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="index-number">Type index number here...</label>
+                <input type="text" id="index-number" placeholder="Enter your index number">
+            </div>
+            
+            <div class="input-group">
+                <label for="registered-name">Type your registered name here...</label>
+                <input type="text" id="registered-name" placeholder="Enter your registered name">
+            </div>
+            
+            <div class="button-container">
+                <button class="btn" id="view-results-btn">
+                    <i class="fas fa-eye"></i> View Results
+                </button>
+            </div>
+        </div>
+        
+        <div class="results-section" id="results-section">
+            <div class="results-header">
+                <h2>2025 KCSE Examination Provisional Results</h2>
+                <p>Results for the candidate below</p>
+            </div>
+            
+            <div class="student-info">
+                <div class="info-item">
+                    <span class="info-label">Index Number:</span>
+                    <span class="info-value" id="display-index"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value" id="display-name"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">School:</span>
+                    <span class="info-value" id="display-school">NGUMO HIGH SCHOOL</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Mean Grade:</span>
+                    <div class="mean-grade" id="display-mean-grade">C+ (PLUS)</div>
+                </div>
+            </div>
+            
+            <table class="grades-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>CODE</th>
+                        <th>SUBJECT NAME</th>
+                        <th>GRADE</th>
+                    </tr>
+                </thead>
+                <tbody id="grades-table-body">
+                    <!-- Grades will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 The Kenya National Examinations Council. All rights reserved.</p>
+            <p>This is a demonstration interface for educational purposes.</p>
+        </div>
+    </div>
+
+    <script>
+        // Original grades data
+        const originalGrades = [
+            { code: "121", name: "MATHEMATICS", grade: "C- (MINUS)" },
+            { code: "102", name: "KISWAHILI", grade: "B" },
+            { code: "101", name: "ENGLISH", grade: "C+ (PLUS)" },
+            { code: "233", name: "CHEMISTRY", grade: "C+ (PLUS)" },
+            { code: "231", name: "BIOLOGY", grade: "D- (MINUS)" },
+            { code: "232", name: "PHYSICS", grade: "D+ (PLUS)" },
+            { code: "311", name: "HISTORY AND GOVERNMENT", grade: "B- (MINUS)" },
+            { code: "313", name: "CHRISTIAN RELIGIOUS EDUCATION", grade: "B- (MINUS)" }
+        ];
+
+        // DOM Elements
+        const indexNumberInput = document.getElementById('index-number');
+        const registeredNameInput = document.getElementById('registered-name');
+        const viewResultsBtn = document.getElementById('view-results-btn');
+        const resultsSection = document.getElementById('results-section');
+        const gradesTableBody = document.getElementById('grades-table-body');
+        const displayIndex = document.getElementById('display-index');
+        const displayName = document.getElementById('display-name');
+        const displaySchool = document.getElementById('display-school');
+        const displayMeanGrade = document.getElementById('display-mean-grade');
+
+        // Function to get grade CSS class
+        function getGradeClass(grade) {
+            if (grade.includes('A')) return 'grade-a';
+            if (grade.includes('B')) return 'grade-b';
+            if (grade.includes('C')) return 'grade-c';
+            if (grade.includes('D')) return 'grade-d';
+            return 'grade-b';
+        }
+
+        // Function to populate grades table
+        function populateGradesTable() {
+            // Clear existing rows
+            gradesTableBody.innerHTML = '';
+            
+            // Populate original grades
+            originalGrades.forEach((subject, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${subject.code}</td>
+                    <td>${subject.name}</td>
+                    <td><span class="grade-badge ${getGradeClass(subject.grade)}">${subject.grade}</span></td>
+                `;
+                gradesTableBody.appendChild(row);
+            });
+        }
+
+        // Function to display results
+        function displayResults() {
+            const indexNumber = indexNumberInput.value.trim();
+            const registeredName = registeredNameInput.value.trim();
+            
+            // Simple validation
+            if (!indexNumber || !registeredName) {
+                alert('Please enter both index number and registered name');
+                return;
+            }
+            
+            // Update display with user input
+            displayIndex.textContent = indexNumber;
+            displayName.textContent = registeredName.toUpperCase();
+            displaySchool.textContent = "NGUMO HIGH SCHOOL";
+            displayMeanGrade.textContent = "C+ (PLUS)";
+            
+            // Populate grades table
+            populateGradesTable();
+            
+            // Show results section
+            resultsSection.style.display = 'block';
+            
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Event listeners
+        viewResultsBtn.addEventListener('click', displayResults);
+
+        // Allow Enter key to trigger results view
+        indexNumberInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                registeredNameInput.focus();
+            }
+        });
+        
+        registeredNameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                displayResults();
+            }
+        });
+
+        // Clear fields on page load
+        window.addEventListener('load', function() {
+            indexNumberInput.value = "";
+            registeredNameInput.value = "";
+        });
+    </script>
+</body>
+</html>
